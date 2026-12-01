@@ -21,11 +21,11 @@ jobs:
       - name: Compilar
         run: gradle -p android assembleRelease --no-daemon
       - name: Preparar archivo
-        run: cp android/app/build/outputs/apk/release/app-release.apk regalos.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk calendario-puki-2026.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: app-${{ github.run_number }}
-          name: Regalos (versión ${{ github.run_number }})
+          name: CALENDARIO PUKI 2026 (versión ${{ github.run_number }})
           make_latest: 'true'
-          files: regalos.apk
-          body: 'Descargá regalos.apk desde acá abajo e instalalo en el celular (Android).'
+          files: calendario-puki-2026.apk
+          body: 'Descargá calendario-puki-2026.apk desde acá abajo e instalalo en el celular (Android).'
