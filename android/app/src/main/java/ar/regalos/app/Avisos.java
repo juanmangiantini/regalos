@@ -15,6 +15,8 @@ import java.util.TimeZone;
 public class Avisos extends BroadcastReceiver {
     static final int ANIO = 2026;
     static final String CANAL = "regalos";
+    /** Del 1 al 24 los regalos; el 31 se abre Nuestro 2026. */
+    static final int[] DIAS = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,31};
 
     static long horaDeApertura(int dia) {
         Calendar c = Calendar.getInstance(TimeZone.getTimeZone("America/Argentina/Buenos_Aires"));
@@ -33,7 +35,7 @@ public class Avisos extends BroadcastReceiver {
     /** Programa el aviso del próximo regalo que todavía no se abrió. */
     static void programar(Context ctx) {
         long ahora = System.currentTimeMillis();
-        for (int dia = 1; dia <= 24; dia++) {
+        for (int dia : DIAS) {
             long t = horaDeApertura(dia);
             if (t > ahora) {
                 Intent i = new Intent(ctx, Avisos.class).putExtra("dia", dia);
@@ -54,6 +56,7 @@ public class Avisos extends BroadcastReceiver {
         String accion = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(accion) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(accion)) {
             programar(ctx);
+            Revisar.programar(ctx);
             return;
         }
         int dia = intent.getIntExtra("dia", 0);
@@ -63,8 +66,8 @@ public class Avisos extends BroadcastReceiver {
             Notification n = new Notification.Builder(ctx, CANAL)
                     .setSmallIcon(R.drawable.ic_noti)
                     .setColor(0xFF9E1622)
-                    .setContentTitle(dia == 24 ? "¡Llegó el último regalo! 🎁" : "¡Ya podés abrir el regalo " + dia + "! 🎁")
-                    .setContentText(dia == 24 ? "Feliz Navidad, Puki." : "Tu regalo de hoy te está esperando.")
+                    .setContentTitle(dia == 31 ? "¡Ya podés abrir Nuestro 2026! 🎁" : dia == 24 ? "¡Llegó el último regalo! 🎁" : "¡Ya podés abrir el regalo " + dia + "! 🎁")
+                    .setContentText(dia == 31 ? "Tu resumen del año te está esperando." : dia == 24 ? "Feliz Navidad, Puki." : "Tu regalo de hoy te está esperando.")
                     .setContentIntent(abrir)
                     .setAutoCancel(true)
                     .build();
