@@ -1,5 +1,5 @@
 // Guarda la app y los regalos ya abiertos para verlos sin conexión.
-const SHELL='shell-v2', DATA='data-v1';
+const SHELL='shell-v3', DATA='data-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','index.html','icon.svg','manifest.webmanifest'].map(x=>new Request(x,{cache:'reload'}))).catch(()=>{})));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('shell-')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
