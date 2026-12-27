@@ -57,7 +57,8 @@ public class Revisar extends JobService {
             p.edit().putString("ultimo", aviso).apply();
             if (!avisar) return;
             Avisos.crearCanal(ctx);
-            PendingIntent abrir = PendingIntent.getActivity(ctx, 0, new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE);
+            Intent ia = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("sorpresa", true);
+            PendingIntent abrir = PendingIntent.getActivity(ctx, NOTI, ia, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification n = new Notification.Builder(ctx, Avisos.CANAL)
                     .setSmallIcon(R.drawable.ic_noti)
                     .setColor(0xFF1F5A3F)

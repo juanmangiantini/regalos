@@ -62,12 +62,14 @@ public class Avisos extends BroadcastReceiver {
         int dia = intent.getIntExtra("dia", 0);
         if (dia > 0 && System.currentTimeMillis() - horaDeApertura(dia) < 20L * 3600 * 1000) {
             crearCanal(ctx);
-            PendingIntent abrir = PendingIntent.getActivity(ctx, 0, new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE);
+            Intent ia = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            if (dia == 31) ia.putExtra("sorpresa", true);
+            PendingIntent abrir = PendingIntent.getActivity(ctx, dia, ia, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification n = new Notification.Builder(ctx, CANAL)
                     .setSmallIcon(R.drawable.ic_noti)
                     .setColor(0xFF9E1622)
-                    .setContentTitle(dia == 31 ? "¡Ya podés abrir Nuestro 2026! 🎁" : dia == 24 ? "¡Llegó el último regalo! 🎁" : "¡Ya podés abrir el regalo " + dia + "! 🎁")
-                    .setContentText(dia == 31 ? "Tu resumen del año te está esperando." : dia == 24 ? "Feliz Navidad, Puki." : "Tu regalo de hoy te está esperando.")
+                    .setContentTitle(dia == 31 ? "AMOR, ES HORA DE ABRIR TU REGALO SORPRESA 2026" : dia == 24 ? "¡Llegó el último regalo! 🎁" : "¡Ya podés abrir el regalo " + dia + "! 🎁")
+                    .setContentText(dia == 31 ? "Tocá acá para abrirlo 🎁" : dia == 24 ? "Feliz Navidad, Puki." : "Tu regalo de hoy te está esperando.")
                     .setContentIntent(abrir)
                     .setAutoCancel(true)
                     .build();

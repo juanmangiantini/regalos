@@ -64,7 +64,18 @@ public class MainActivity extends Activity {
         });
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
-        if (saved != null) web.restoreState(saved); else web.loadUrl(URL);
+        if (getIntent() != null && getIntent().getBooleanExtra("sorpresa", false)) { getIntent().removeExtra("sorpresa"); web.loadUrl(URL + "#sorpresa"); }
+        else if (saved != null) web.restoreState(saved); else web.loadUrl(URL);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra("sorpresa", false) && web != null) {
+            String u = web.getUrl();
+            if (u != null && u.startsWith(URL)) web.evaluateJavascript("location.hash='sorpresa'", null);
+            else web.loadUrl(URL + "#sorpresa");
+        }
     }
 
     private void salirPantallaCompleta() {
