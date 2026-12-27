@@ -3,7 +3,7 @@ android {
     namespace 'ar.regalos.app'
     compileSdk 34
     defaultConfig {
-        applicationId 'ar.regalos.app'
+        applicationId 'ar.regalos.app.prueba'
         minSdk 26
         targetSdk 34
         versionCode 5

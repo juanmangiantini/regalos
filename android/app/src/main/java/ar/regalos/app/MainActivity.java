@@ -16,7 +16,7 @@ import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     static final String HOST = "juanmangiantini.github.io";
-    static final String URL = "https://" + HOST + "/regalos/";
+    static final String URL = "https://" + HOST + "/regalos/prueba/";
     static final String DATOS = "https://" + HOST + "/regalos/data/";
     private WebView web;
     private FrameLayout root;

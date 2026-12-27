@@ -1,7 +1,7 @@
 name: Armar APK
 on:
   push:
-    branches: [main]
+    branches: [main, nuestro-2026]
     paths: ['android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
@@ -21,11 +21,12 @@ jobs:
       - name: Compilar
         run: gradle -p android assembleRelease --no-daemon
       - name: Preparar archivo
-        run: cp android/app/build/outputs/apk/release/app-release.apk calendario-puki-2026.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk puki-prueba.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-${{ github.run_number }}
-          name: Puki 2026 (versión ${{ github.run_number }})
-          make_latest: 'true'
-          files: calendario-puki-2026.apk
-          body: 'Descargá calendario-puki-2026.apk desde acá abajo e instalalo en el celular (Android).'
+          tag_name: prueba-${{ github.run_number }}
+          name: Puki PRUEBA (${{ github.run_number }})
+          make_latest: 'false'
+          prerelease: true
+          files: puki-prueba.apk
+          body: 'Versión de PRUEBA para Juan. No es la app de María Lucía.'
