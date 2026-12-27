@@ -368,7 +368,41 @@ function play(d,o){
   });
   show(0);
 }
-return {play,close,SCREENS};
+
+/* pop up de pantalla completa con el diseño de la portada: cuenta regresiva o botón para empezar */
+let pop=null,popTimer=null;
+function closePopup(){if(popTimer){clearInterval(popTimer);popTimer=null}if(pop){pop.remove();pop=null;removeEventListener('resize',popFit)}}
+function popFit(){if(!pop)return;const st=pop.querySelector('.stage');const k=Math.min(innerWidth/390,innerHeight/844);st.style.transform='scale('+k+')'}
+function popup(d,o){
+  ensureCss();closePopup();o=o||{};const p=(d&&d.portada)||{};
+  pop=document.createElement('div');pop.id='wr';pop.setAttribute('role','dialog');pop.setAttribute('aria-modal','true');pop.setAttribute('aria-label','Regalo sorpresa');pop.style.background=GR;
+  const st=document.createElement('div');st.className='stage';st.style.background=GR;st.style.color=K;pop.append(st);document.body.append(pop);
+  addEventListener('resize',popFit);popFit();
+  let forced=false;
+  const draw=()=>{const ms=Math.max(0,o.at-o.now());const open=forced||ms<=0;
+    const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4),ss=Math.floor(ms%6e4/1e3);const p2=n=>String(n).padStart(2,'0');
+    const bottom=open?
+      '<p style="margin:6px 0 0;font-size:20px;font-weight:800;color:'+K+';max-width:300px;line-height:1.2">'+esc(o.openText||'¡Llegó el momento!')+'</p>'+
+      '<button type="button" data-go="play" class="wr-btn" style="align-self:flex-start;margin-top:10px;padding:0 30px;background:'+K+';color:'+W+'"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"></path></svg>Dale play</button>':
+      '<p style="margin:6px 0 0;font-size:20px;font-weight:800;color:'+K+';max-width:300px;line-height:1.2">'+esc(o.waitText||'Hay un regalo sorpresa esperándote. Se abre el 31 de diciembre a las 00:00.')+'</p>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px">'+[[p2(dd),'días'],[p2(hh),'horas'],[p2(mm),'min'],[p2(ss),'seg']].map(x=>'<div style="background:'+K+';border-radius:14px;padding:10px 0;text-align:center"><b class="d" style="display:block;font-size:38px;color:'+LIME+';letter-spacing:-.02em">'+x[0]+'</b><span style="font-size:12px;font-weight:800;color:#b3b3b3">'+x[1]+'</span></div>').join('')+'</div>'+
+      (o.test?'<button type="button" data-go="force" style="align-self:flex-start;margin-top:4px;background:none;border:0;color:'+K+';font:700 13px Figtree,sans-serif;text-decoration:underline;cursor:pointer">Modo prueba: ver como si ya fuera el 31</button>':'');
+    const html=svg(star(330,140,120,78,14,LIME,.2)+star(345,790,80,52,10,K,.4)+circ(40,810,40,PINK))+
+      '<div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:64px 22px 20px">'+
+      tag(open?'REGALO SORPRESA · ¡YA!':'REGALO SORPRESA',K,GR)+
+      '<p class="d" style="font-size:72px;color:'+K+'">'+esc(p.t1||'Nuestro')+'</p><p class="d" style="font-size:150px;color:'+K+';letter-spacing:-.07em">'+esc(p.t2||'2026')+'</p>'+bottom+'</div>'+
+      '<button type="button" class="x" aria-label="Cerrar"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+K+'" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>';
+    const first=!st.dataset.drawn;
+    if(first||st.dataset.open!==String(open)){st.innerHTML='<div class="scr'+(first?'':' nofx')+'">'+html+'</div>';st.dataset.open=String(open);st.dataset.drawn='1';st.querySelector('.scr>div').classList.add('anim')}
+    else{const cd=st.querySelectorAll('.scr b.d');[p2(dd),p2(hh),p2(mm),p2(ss)].forEach((v,i)=>{if(cd[i])cd[i].textContent=v})}
+  };
+  st.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.classList.contains('x')){closePopup();o.onClose&&o.onClose();return}
+    if(t.dataset.go==='force'){forced=true;draw();return}
+    if(t.dataset.go==='play'){closePopup();o.onPlay&&o.onPlay()}});
+  draw();popTimer=setInterval(()=>{if(pop)draw()},1000);
+}
+return {play,close,popup,closePopup,SCREENS};
 })();
 
 </script>
@@ -428,7 +462,7 @@ async function enter(){
   $('#lock').classList.add('hide');$('#app').classList.remove('hide');
   try{S.meta=JSON.parse(await decB64(S.man.meta))}catch(e){S.meta={}}
   render();setInterval(()=>{if(!$('#veil').classList.contains('on'))render()},30000);
-  wrLoad().then(renderWr);
+  wrLoad().then(()=>{renderWr();if(/sorpresa/.test(location.hash))wrCheckHash()});
   if(now()>=Date.UTC(S.man.year,11,21,3,0,0))setTimeout(()=>snowBurst(7000,150,false),500);
   document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const m=await loadManifest();if(m&&m.check===S.man.check){S.man=m;S.doorCache={};render();wrLoad().then(renderWr)}}});
 }
@@ -463,6 +497,10 @@ function renderWr(){
 }
 function wrStar(cx,cy,r1,r2,n,rot){const p=[];for(let k=0;k<n*2;k++){const r=k%2?r2:r1,a=Math.PI*k/n+rot;p.push((cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1))}return p.join(' ')}
 setInterval(()=>{if($('#wrcard')&&!$('#wrcard').classList.contains('open')&&!document.hidden)renderWr()},1000);
+function wrPopup(){if(!S.wr)return;WR.popup(S.wr,{at:wrAt(),now,test:WR_TEST,onPlay:wrPlay})}
+function wrCheckHash(){if(!/sorpresa/.test(location.hash))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!S.key)return;wrLoad().then(()=>{if(S.wr)wrPopup()})}
+addEventListener('hashchange',wrCheckHash);
 
 /* ---------- vista ---------- */
 function renderHead(){
