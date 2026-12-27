@@ -462,9 +462,9 @@ async function enter(){
   $('#lock').classList.add('hide');$('#app').classList.remove('hide');
   try{S.meta=JSON.parse(await decB64(S.man.meta))}catch(e){S.meta={}}
   render();setInterval(()=>{if(!$('#veil').classList.contains('on'))render()},30000);
-  wrLoad().then(()=>{renderWr();if(/sorpresa/.test(location.hash))wrCheckHash()});
+  wrLoad().then(()=>{renderWr();if(/sorpresa/.test(location.hash))wrCheckHash();else wrAuto()});
   if(now()>=Date.UTC(S.man.year,11,21,3,0,0))setTimeout(()=>snowBurst(7000,150,false),500);
-  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const m=await loadManifest();if(m&&m.check===S.man.check){S.man=m;S.doorCache={};render();wrLoad().then(renderWr)}}});
+  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const m=await loadManifest();if(m&&m.check===S.man.check){S.man=m;S.doorCache={};render();wrLoad().then(()=>{renderWr();wrAuto()})}}});
 }
 
 /* ---------- Nuestro 2026: tarjeta abajo del calendario + historias ---------- */
@@ -501,6 +501,15 @@ function wrPopup(){if(!S.wr)return;WR.popup(S.wr,{at:wrAt(),now,test:WR_TEST,onP
 function wrCheckHash(){if(!/sorpresa/.test(location.hash))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(!S.key)return;wrLoad().then(()=>{if(S.wr)wrPopup()})}
 addEventListener('hashchange',wrCheckHash);
+/* sin notificación del celular: el pop up aparece solo al abrir la app
+   - si hay una publicación nueva con aviso que todavía no vio → pop up (cuenta regresiva o Dale play)
+   - desde el 31 a las 00:00, mientras no lo haya visto → pop up con Dale play */
+function wrAuto(){if(!S.wr||document.getElementById('wr')||$('#veil').classList.contains('on'))return;
+  const real=now()>=wrAt();const visto=LS.get('wrSeen','')===S.man.wrapped;
+  const nuevo=S.man.aviso&&LS.get('avisoVisto','')!==S.man.aviso;
+  if(nuevo)LS.set('avisoVisto',S.man.aviso);
+  if((real&&!visto)||nuevo)wrPopup();}
+setInterval(()=>{if(!document.hidden&&S.wr&&now()>=wrAt()&&LS.get('wrSeen','')!==S.man.wrapped&&!LS.get('wrPop31',false)){LS.set('wrPop31',true);wrAuto()}},5000);
 
 /* ---------- vista ---------- */
 function renderHead(){
