@@ -233,12 +233,13 @@ const SCREENS=[
  {key:'top3',bg:BLUE,ink:K,html:d=>{const p=d.top3||{};
    const list=(t,a)=>{a=nonEmpty(a).slice(0,3);if(!a.length)return '';return '<div style="display:flex;flex-direction:column"><p style="margin:0 0 8px;font-size:15px;font-weight:900;letter-spacing:.1em;color:'+K+'">'+esc(t)+'</p>'+a.map((x,k)=>'<div style="display:flex;align-items:center;gap:14px;border-top:2px solid '+K+';padding:8px 0"><b class="d" style="width:40px;flex:none;font-size:46px;color:'+W+';-webkit-text-stroke:2px '+K+'">'+(k+1)+'</b><span class="d" style="font-size:'+(x.length>22?24:30)+'px;line-height:1;color:'+K+'">'+esc(x)+'</span></div>').join('')+'</div>'};
    return svg(star(340,90,80,52,12,LIME,.1)+circ(40,790,70,K))+body('<p class="d" style="font-size:72px;color:'+K+'">Nuestro<br>top 3</p>'+list(p.t1||'LUGARES',p.lugares)+list(p.t2||'COMIDAS',p.comidas),24)+hint(K)}},
- {key:'dato',bg:LIME,ink:K,html:d=>{const p=d.dato||{};const hl='background:'+LIME;
-   return svg(rings(195,430,K,9,38,2.5))+body(
-   '<p style="margin:0;font-size:22px;font-weight:900;color:'+K+';text-align:center;'+hl+';padding:4px 10px">'+esc(p.lead||'Este año estuvimos juntos')+'</p>'+
-   '<p class="d" style="font-size:'+(String(p.num||'').length>3?100:130)+'px;color:'+K+';'+hl+';padding:0 6px">'+esc(p.num||'365')+'</p>'+
-   '<p class="d" style="font-size:64px;color:'+K+';'+hl+';padding:0 10px">'+esc(p.unit||'días')+'</p>'+
-   (p.text?'<p style="margin:10px 0 0;font-size:17px;font-weight:800;color:'+K+';text-align:center;max-width:270px;'+hl+';padding:4px 8px">'+br(p.text)+'</p>':''),8,'center')+hint(K)}},
+ {key:'dato',bg:LIME,ink:K,html:d=>{const p=d.dato||{};const num=String(p.num||'365');const big=num.length>5?96:num.length>3?118:140;
+   const waves='<g class="wr-waves">'+[60,110,160,210,260].map((r,i)=>'<circle cx="330" cy="760" r="'+r+'" fill="none" stroke="'+K+'" stroke-width="3" opacity="'+(0.55-i*0.09).toFixed(2)+'" style="animation-delay:'+(i*0.35)+'s"></circle>').join('')+'</g>';
+   return svg(waves+circ(330,760,26,K)+star(55,135,46,30,10,K,.2))+body(
+   (p.lead?'<p style="margin:0;font-size:26px;font-weight:900;line-height:1.1;letter-spacing:-.02em;color:'+K+';max-width:320px">'+br(p.lead)+'</p>':'')+
+   '<div style="display:flex;flex-direction:column;gap:2px"><p class="d" data-count="'+esc(num)+'" style="font-size:'+big+'px;color:'+K+';letter-spacing:-.06em;font-variant-numeric:tabular-nums">'+esc(num)+'</p>'+
+   '<p class="d" style="font-size:56px;font-style:italic;color:'+K+'">'+esc(p.unit||'días')+'</p></div>'+
+   (p.text?'<p style="margin:6px 0 0;align-self:flex-start;max-width:330px;background:'+K+';color:'+LIME+';border-radius:20px;padding:16px 18px;font-size:18px;font-weight:800;line-height:1.35">'+br(p.text)+'</p>':''),20)+hint(K)}},
  {key:'vos',bg:PUR,ink:K,html:d=>{const p=d.vos||{};const t=String(p.text||'');
    let bars='';[10,18,26,14,30,22,12,28,34,20,16,26,12,22,30,18,10,24,16,12,20,14].forEach(h=>bars+='<span style="width:4px;height:'+h+'px;border-radius:2px;background:'+K+'"></span>');
    return svg(star(330,770,90,58,12,K,.3)+circ(40,110,54,YEL))+body(
@@ -286,12 +287,14 @@ const CSS=`
 #wr .wr-bars.on span{animation:wrEq .8s ease-in-out infinite;transform-origin:center}
 #wr .wr-bars.on span:nth-child(3n){animation-delay:.2s}#wr .wr-bars.on span:nth-child(3n+1){animation-delay:.45s}
 #wr .anim a,#wr .anim button{position:relative;z-index:3}
+#wr .wr-waves circle{transform-box:view-box;transform-origin:330px 760px;animation:wrWave 2.8s ease-out infinite}
+@keyframes wrWave{0%{transform:scale(.6);opacity:0}25%{opacity:.6}100%{transform:scale(1.25);opacity:0}}
 @keyframes wrRise{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes wrPop{0%{opacity:0;transform:scale(.4) rotate(-12deg)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
 @keyframes wrFade{from{opacity:0}to{opacity:1}}
 @keyframes wrEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 @keyframes wrSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){#wr .anim>*,#wr .deco>*,#wr .np,#wr .np i b,#wr .wr-bars span{animation:none!important}}
+@media (prefers-reduced-motion: reduce){#wr .wr-waves circle{animation:none!important;opacity:.35}#wr .anim>*,#wr .deco>*,#wr .np,#wr .np i b,#wr .wr-bars span{animation:none!important}}
 `;
 
 let root,stage,idx=0,data,opt,mute=false,players=[],cur=null,voice=null,urls=[],fitFn;
@@ -335,9 +338,13 @@ function show(i,dir){
   stage.innerHTML='<div class="scr">'+s.html(data)+'</div><div class="prog">'+segs+'</div>'+
     (song?'<button type="button" class="np'+(mute?' off':'')+'" aria-label="'+(mute?'Activar música':'Silenciar música')+'" style="background:'+(dark?W:K)+';color:'+(dark?K:W)+'"><i>'+('<b style="background:'+GR+'"></b>').repeat(4)+'</i><span>Sonando · '+esc(song.t)+'</span></button>':'')+
     '<button type="button" class="x" aria-label="Cerrar"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+s.ink+'" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>';
-  loadMedia(stage);
+  loadMedia(stage);countUp(stage);
   if(!cur||cur.dataset.key!==sk)playSong(sk);
 }
+function countUp(el){const n=el.querySelector('[data-count]');if(!n)return;const raw=n.getAttribute('data-count');const m=raw.match(/^([^0-9]*)([0-9][0-9.,]*)(.*)$/);if(!m)return;
+  const digits=m[2].replace(/[.,](?=\d{3}(\D|$))/g,'');const target=parseFloat(digits.replace(',','.'));if(!isFinite(target)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const sep=/\d[.]\d{3}/.test(m[2])?'.':/\d[,]\d{3}/.test(m[2])?',':'';const fmt=v=>{let s=String(Math.round(v));if(sep)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,sep);return m[1]+s+m[3]};
+  const t0=performance.now()+450,dur=1600;n.textContent=fmt(0);const step=t=>{if(!n.isConnected)return;const p=Math.max(0,Math.min(1,(t-t0)/dur));const e=1-Math.pow(1-p,3);n.textContent=p<1?fmt(target*e):raw;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function next(){const L=list();if(idx<L.length-1)show(idx+1,1)}
 function prev(){if(idx>0)show(idx-1,-1)}
 function close(){if(!root)return;players.forEach(a=>{try{a.pause()}catch(e){}});players=[];cur=null;if(voice){voice.pause();voice=null}
